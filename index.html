@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Validación Asíncrona</title>
+
+<style>
+body{
+    font-family: Arial;
+    padding:20px;
+}
+
+.container{
+    width:300px;
+    border:1px solid gray;
+    padding:20px;
+}
+
+input{
+    width:100%;
+    margin:8px 0;
+}
+
+.error{
+    color:red;
+}
+
+.exito{
+    color:green;
+}
+
+.cargando{
+    color:orange;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<label>Nombre:</label>
+<input type="text" id="nombre">
+
+<label>Edad:</label>
+<input type="number" id="edad">
+
+<button onclick="iniciarFlujo()">Validar</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<script>
+
+function procesarFormulario(nombre, edad, callback){
+
+    var resultado = document.getElementById("resultado");
+
+    if(nombre == "" || edad == ""){
+        resultado.innerHTML = "Debe completar todos los campos";
+        resultado.className = "error";
+        return;
+    }
+
+    edad = parseInt(edad);
+
+    callback(nombre, edad);
+}
+
+
+
+function validarEdadAsync(edad){
+
+    return new Promise(function(resolve,reject){
+
+        setTimeout(function(){
+
+            if(edad > 0){
+                resolve(edad);
+            }
+            else{
+                reject("La edad no es válida");
+            }
+
+        },2000);
+
+    });
+
+}
+
+
+
+async function iniciarProceso(nombre, edad){
+
+    var resultado = document.getElementById("resultado");
+
+    resultado.innerHTML = "Validando información...";
+    resultado.className = "cargando";
+
+    try{
+
+        var edadValidada = await validarEdadAsync(edad);
+
+        if(edadValidada >= 18){
+            resultado.innerHTML = "Hola " + nombre + ", eres mayor de edad";
+        }
+        else{
+            resultado.innerHTML = "Hola " + nombre + ", eres menor de edad";
+        }
+
+        resultado.className = "exito";
+
+    }
+    catch(error){
+
+        resultado.innerHTML = error;
+        resultado.className = "error";
+
+    }
+
+}
+
+
+
+function iniciarFlujo(){
+
+    var nombre = document.getElementById("nombre").value;
+    var edad = document.getElementById("edad").value;
+
+    procesarFormulario(nombre, edad, function(nombre, edad){
+
+        iniciarProceso(nombre, edad);
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
